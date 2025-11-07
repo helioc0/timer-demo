@@ -1,0 +1,542 @@
+:root {
+    --primary-color: #4a6fa5;
+    --secondary-color: #166088;
+    --accent-color: #4cb5c3;
+    --warning-color: #e63946;
+    --success-color: #2a9d8f;
+    --light-color: #f8f9fa;
+    --dark-color: #343a40;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.main-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Comportamento para mobile (default) */
+.presenters-section.hidden {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .main-container {
+        flex-direction: row;
+        align-items: stretch;
+        min-height: 600px;
+        gap: 24px;
+    }
+    
+    .presenters-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        transition: all 0.3s ease;
+    }
+    
+    /* Comportamento diferente para desktop quando oculto */
+    .presenters-section.hidden {
+        display: flex; /* Mantém no fluxo */
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
+        pointer-events: none;
+    }
+    
+    .timer-container {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-width: 0;
+    }
+
+    /* Quando a seção de apresentadores está oculta, o timer-container ocupa 50% */
+    .presenters-section.hidden + .timer-container {
+        flex: 0 0 50%;
+        margin: 0 auto;
+    }
+}
+
+.presenters-section {
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: all 0.3s ease;
+}
+
+.presenters-section h2 {
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.presenters-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0; /* Impede que esta seção encolha */
+}
+
+#presenters-input {
+    width: 100%;
+    height: 50px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    resize: vertical;
+    font-size: 1rem;
+}
+
+.btn-add {
+    background-color: var(--success-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-add:hover {
+    background-color: #238a7d;
+}
+
+.presenters-list-container {
+    flex: 1; /* Ocupa todo o espaço disponível */
+    display: flex;
+    flex-direction: column;
+    min-height: 0; /* Permite que o conteúdo interno faça scroll */
+}
+
+.presenters-list-container h3 {
+    color: var(--dark-color);
+    margin-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+    flex-shrink: 0; /* Impede que o título encolha */
+}
+
+#presenters-list {
+    list-style-type: none;
+    overflow-y: auto; /* Scroll apenas quando necessário */
+    flex: 1; /* Ocupa todo o espaço restante */
+    min-height: 0; /* Permite scroll */
+    max-height: none; /* Remove a altura máxima fixa */
+}
+
+#presenters-list li {
+    padding: 5px 15px;
+    cursor: move;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+#presenters-list li.dragging {
+    opacity: 0.5;
+    background-color: var(--light-color);
+}
+
+#presenters-list li.drag-over {
+    background-color: rgba(76, 181, 195, 0.1);
+    border: 2px dashed var(--accent-color);
+}
+
+.presenter-content {
+    flex: 1;
+    padding-right: 10px;
+}
+
+.presenter-buttons {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.drag-handle {
+    background: none;
+    border: none;
+    color: var(--dark-color);
+    cursor: move;
+    font-size: 1rem;
+    padding: 5px;
+    border-radius: 3px;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+}
+
+.drag-handle:hover {
+    opacity: 1;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+#presenters-list li:hover {
+    background-color: #f8f9fa;
+}
+
+#presenters-list li:last-child {
+    border-bottom: none;
+}
+
+.remove-presenter {
+    background: none;
+    border: none;
+    color: var(--warning-color);
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 5px 8px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.remove-presenter:hover {
+    background-color: rgba(230, 57, 70, 0.1);
+}
+
+.current-presenter {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 12px;
+    padding: 15px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.current-presenter h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+.current-presenter-name {
+    font-size: 1.8rem;
+    font-weight: bold;
+    padding: 8px 0;
+}
+
+.timer-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.container {
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    height: 100%;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.header-section {
+    transition: all 0.3s ease;
+}
+
+h1 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+    transition: all 0.3s ease;
+}
+
+.config-section {
+    background-color: var(--light-color);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    transition: all 0.3s ease;
+}
+
+.config-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+label {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+input[type="number"] {
+    width: 80px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.timer-section {
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    flex: 1;
+}
+
+.timer-display {
+    font-size: 4rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin: 20px 0;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.timer-display.expanded {
+    font-size: 5.5rem;
+    margin: 30px 0;
+}
+
+.timer-display.warning {
+    color: var(--warning-color);
+    animation: pulse 1s infinite;
+}
+
+.timer-display.alert {
+    color: var(--warning-color);
+    animation: pulse 0.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+.phase-indicator {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    display: inline-block;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.phase-indicator.expanded {
+    font-size: 1.5rem;
+    padding: 12px 25px;
+    margin-bottom: 20px;
+}
+
+.presentation-phase {
+    background-color: rgba(74, 111, 165, 0.2);
+    color: var(--primary-color);
+}
+
+.questions-phase {
+    background-color: rgba(76, 181, 195, 0.2);
+    color: var(--accent-color);
+}
+
+.progress-container {
+    height: 10px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+    margin: 20px 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    width: 100%;
+    max-width: 400px;
+}
+
+.progress-container.expanded {
+    height: 12px;
+    margin: 30px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1s linear;
+}
+
+.presentation-progress {
+    background-color: var(--primary-color);
+}
+
+.questions-progress {
+    background-color: var(--accent-color);
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.controls.expanded {
+    margin-top: 35px;
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-start {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.btn-start:hover {
+    background-color: var(--secondary-color);
+}
+
+.btn-pause {
+    background-color: #ffc107;
+    color: var(--dark-color);
+}
+
+.btn-pause:hover {
+    background-color: #e0a800;
+}
+
+.btn-reset {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-reset:hover {
+    background-color: #5a6268;
+}
+
+.btn-next {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.btn-next:hover {
+    background-color: #3aa4b1;
+}
+
+.btn-next-presenter {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.btn-next-presenter:hover {
+    background-color: #238a7d;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    background-color: var(--warning-color);
+    color: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    transform: translateX(150%);
+    transition: transform 0.3s;
+    z-index: 1000;
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.hidden {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+        align-items: flex-start;
+    }
+    
+    .container {
+        padding: 20px;
+    }
+    
+    .timer-display {
+        font-size: 3rem;
+    }
+    
+    .timer-display.expanded {
+        font-size: 4rem;
+    }
+    
+    .current-presenter {
+        padding: 12px 15px;
+        margin-bottom: 15px;
+    }
+    
+    .current-presenter-name {
+        font-size: 1.5rem;
+    }
+    
+    .controls {
+        flex-direction: column;
+    }
+    
+    button {
+        width: 100%;
+    }
+    
+    .progress-container {
+        max-width: 300px;
+    }
+}
