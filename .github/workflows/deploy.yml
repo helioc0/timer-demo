@@ -1,0 +1,75 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timer-production-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://apresentacoes.academiaxipfundo.org
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/presentation-timer' }}
+      CADDY_MODE: ${{ vars.CADDY_MODE || 'host' }}
+      TIMER_PROXY_NETWORK: ${{ vars.TIMER_PROXY_NETWORK }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || { echo 'Configure SSH_HOST'; exit 1; }
+          [[ "$SSH_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]] || { echo 'Configure SSH_USER'; exit 1; }
+          [[ "$SSH_PORT" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$DEPLOY_PATH" =~ ^/[a-zA-Z0-9_/-]+$ && "$DEPLOY_PATH" != '/' && "$DEPLOY_PATH" != *'..'* ]] || exit 1
+          [[ "$CADDY_MODE" == host || "$CADDY_MODE" == docker ]] || exit 1
+          [[ -z "$TIMER_PROXY_NETWORK" || "$TIMER_PROXY_NETWORK" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 1
+          [[ "$CADDY_MODE" != docker || -n "$TIMER_PROXY_NETWORK" ]] || { echo 'Configure TIMER_PROXY_NETWORK'; exit 1; }
+          [[ -n "$SSH_PRIVATE_KEY" && -n "$SSH_KNOWN_HOSTS" ]] || { echo 'Configure SSH_PRIVATE_KEY e SSH_KNOWN_HOSTS'; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+      - name: Package application
+        run: |
+          tar -czf "$RUNNER_TEMP/timer.tar.gz" Dockerfile package.json server.js state.js index.html script.js style.css compose.yaml deploy
+      - name: Upload and deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="/tmp/presentation-timer-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
+          options=(-i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=4)
+          scp "${options[@]}" -P "$SSH_PORT" "$RUNNER_TEMP/timer.tar.gz" "$SSH_USER@$SSH_HOST:$archive"
+          ssh "${options[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "bash -s -- '$archive' '$DEPLOY_PATH' '$GITHUB_SHA' '$CADDY_MODE' '$TIMER_PROXY_NETWORK'" < deploy/deploy.sh
+      - name: Remove runner key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

@@ -7,11 +7,34 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <nav class="view-toolbar" aria-label="Visualização">
+        <a class="app-brand" href="/">Tempo<span> / apresentações</span></a>
+        <div class="view-actions">
+            <button id="toggle-view" class="btn-start" aria-pressed="false">Modo apresentação</button>
+            <button id="fullscreen-btn" class="btn-reset">Ecrã inteiro</button>
+        </div>
+    </nav>
+    <div class="display-connection hidden" id="display-connection" role="status">A restabelecer ligação…</div>
+    <section class="sync-panel" aria-label="Ligação entre dispositivos">
+        <div class="sync-heading"><strong>Ligar dispositivos</strong><span id="sync-status" role="status"></span></div>
+        <div class="sync-actions">
+            <button id="create-session" class="btn-start">Criar sessão</button>
+            <input id="join-link" type="url" placeholder="Cole a ligação da sessão" aria-label="Ligação da sessão">
+            <button id="join-session" class="btn-reset">Entrar</button>
+            <label class="sound-option"><input type="checkbox" id="sound-enabled" checked> Som neste dispositivo</label>
+        </div>
+        <div id="session-share" class="hidden">
+            <label for="session-link">Abra esta ligação no outro dispositivo:</label>
+            <div class="sync-actions"><input id="session-link" readonly><button id="copy-session" class="btn-add">Copiar controlo</button><button id="copy-display" class="btn-start">Copiar tela de apresentação</button><button id="leave-session" class="btn-reset">Sair</button></div>
+            <p class="sync-help">Abra a tela de apresentação no computador e a ligação de controlo no telefone. Quem tiver a ligação de controlo pode gerir a sessão.</p>
+        </div>
+        <p id="sync-error" role="alert"></p>
+    </section>
     <div class="main-container">
         <div class="presenters-section" id="presenters-section">
             <h2>Lista de Apresentadores</h2>
             <div class="presenters-input-container">
-                <textarea id="presenters-input" placeholder="Digite o nome do apresentador"></textarea>
+                <textarea id="presenters-input" placeholder="Um nome por linha" aria-label="Nomes dos apresentadores"></textarea>
                 <button id="add-presenter-btn" class="btn-add">Adicionar Nome</button>
             </div>
             <div class="presenters-list-container">
@@ -23,8 +46,8 @@
         <div class="timer-container">
             <div class="container">
                 <div class="header-section">
-                    <h1>Temporizador para Apresentações</h1>
-                    
+                    <h1>Preparar apresentação</h1>
+
                     <div class="config-section">
                         <div class="config-item">
                             <label for="presentation-time">Tempo de Apresentação (minutos):</label>
@@ -36,20 +59,20 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="timer-section">
                     <div class="current-presenter hidden" id="current-presenter-section">
-                        <h3>Apresentando Agora</h3>
+                        <h3>Apresentador</h3>
                         <div class="current-presenter-name" id="current-presenter-name"></div>
                     </div>
-                    
+
                     <div class="phase-indicator presentation-phase" id="phase-indicator">Apresentação</div>
                     <div class="timer-display" id="timer">10:00</div>
-                    
+
                     <div class="progress-container">
                         <div class="progress-bar presentation-progress" id="progress-bar"></div>
                     </div>
-                    
+
                     <div class="controls">
                         <button id="start-btn" class="btn-start">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -74,7 +97,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M6.79 5.093 9.5 7.028V5.5a.5.5 0 0 1 1 0v5a.5.5 0 0 1-1 0V8.972l-2.71 1.935A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .79-.407z"/>
                             </svg>
-                            Próxima Fase
+                            Ir para Perguntas
                         </button>
                         <button id="next-presenter-btn" class="btn-next-presenter hidden">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -87,11 +110,12 @@
             </div>
         </div>
     </div>
-    
+
     <div class="notification" id="notification">
         Tempo esgotado!
     </div>
 
+    <script src="state.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

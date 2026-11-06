@@ -1,0 +1,6 @@
+# Alternativa para Caddy em Docker na rede externa partilhada.
+apresentacoes.academiaxipfundo.org {
+    reverse_proxy presentation-timer:3000 {
+        flush_interval -1
+    }
+}

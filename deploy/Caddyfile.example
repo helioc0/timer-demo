@@ -1,0 +1,7 @@
+# Acrescentar este bloco ao Caddyfile existente quando o Caddy corre no host.
+# Substituir pelo subdomínio real antes de validar/recarregar.
+apresentacoes.academiaxipfundo.org {
+    reverse_proxy 127.0.0.1:3100 {
+        flush_interval -1
+    }
+}
