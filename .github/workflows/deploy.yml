@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   test:
+    if: ${{ github.repository == 'helioc0/timer-demo' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +26,7 @@ jobs:
       - run: npm test
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: ${{ github.repository == 'helioc0/timer-demo' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
